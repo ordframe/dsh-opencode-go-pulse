@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenCode Go Pulse",
+    "description": "Shows how much of your OpenCode Go plan is in use. A compact pulse pill below the composer carries the three quota windows; click it for percentages, reset countdowns, and the local usage trend. Reads only the official usage endpoint with your existing DSH credential and never sends the key to the browser."
+  }
+}

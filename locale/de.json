@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenCode Go Pulse",
+    "description": "Zeigt, wie viel deines OpenCode-Go-Kontingents verbraucht ist. Eine kompakte Pulse-Pille unter dem Eingabefeld zeigt die drei Kontingentfenster; ein Klick öffnet Prozente, Reset-Countdowns und den lokalen Nutzungsverlauf. Liest nur den offiziellen Usage-Endpunkt mit deinem vorhandenen DSH-Zugang und gibt den Schlüssel nie an den Browser weiter."
+  }
+}

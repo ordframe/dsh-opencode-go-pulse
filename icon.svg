@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="ogp-icon-pulse" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#16A99A"/>
+      <stop offset="1" stop-color="#2F6BFF"/>
+    </linearGradient>
+  </defs>
+  <rect x="6.5" y="14" width="5.5" height="15" rx="2.75" fill="url(#ogp-icon-pulse)" opacity="0.78"/>
+  <rect x="15.25" y="5" width="5.5" height="24" rx="2.75" fill="url(#ogp-icon-pulse)"/>
+  <rect x="24" y="10.5" width="5.5" height="18.5" rx="2.75" fill="url(#ogp-icon-pulse)" opacity="0.66"/>
+</svg>
