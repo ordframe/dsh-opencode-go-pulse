@@ -41,13 +41,15 @@ Unter Windows funktioniert der Pfad auch mit Schrägstrichen. In der Desktop-App
 
 Falls deine Installation verlinkte Bundles nicht sofort übernimmt, DSH neu laden. Der Eintrag unter **Plugins** heißt **OpenCode Go Pulse**, die Row-ID ist `opencode-go-pulse`.
 
-Nach dem Veröffentlichen unter einem eigenen GitHub-Konto:
+### Von GitHub
+
+Das Repository ist öffentlich unter [xen-re/dsh-opencode-go-pulse](https://github.com/xen-re/dsh-opencode-go-pulse):
 
 ```sh
-dsh plugin --profile <profil> add github:<owner>/dsh-opencode-go-pulse
+dsh plugin --profile <profil> add github:xen-re/dsh-opencode-go-pulse
 ```
 
-Der npm-Name `dsh-opencode-go-pulse` war bei Erstellung frei. Dieses Release wurde **nicht** auf npm veröffentlicht und noch nicht zu GitHub gepusht.
+Der npm-Name `dsh-opencode-go-pulse` war bei Erstellung frei. Dieses Release wurde **nicht** auf npm veröffentlicht.
 
 ### Deinstallieren
 

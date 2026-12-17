@@ -43,15 +43,15 @@ On Windows the equivalent target can use forward slashes or a `file:` URL. In th
 
 Restart or reload DSH if your installation does not apply linked bundles live. The toggle in **Plugins** is named **OpenCode Go Pulse**; its row id is `opencode-go-pulse`.
 
-### From a published Git repository
+### From GitHub
 
-After pushing this repository to GitHub under your own account:
+The repository is public at [xen-re/dsh-opencode-go-pulse](https://github.com/xen-re/dsh-opencode-go-pulse):
 
 ```sh
-dsh plugin --profile <profile> add github:<owner>/dsh-opencode-go-pulse
+dsh plugin --profile <profile> add github:xen-re/dsh-opencode-go-pulse
 ```
 
-The npm name `dsh-opencode-go-pulse` was unclaimed when the repository was created. This release has **not** been published to npm or pushed to GitHub.
+The npm name `dsh-opencode-go-pulse` was unclaimed when the repository was created. This release has **not** been published to npm.
 
 ### Uninstall
 

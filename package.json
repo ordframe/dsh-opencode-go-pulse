@@ -4,6 +4,14 @@
   "description": "A calm, glanceable OpenCode Go quota tracker for the DeepSeek Harness composer dock.",
   "license": "MIT",
   "author": "renx",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xen-re/dsh-opencode-go-pulse.git"
+  },
+  "homepage": "https://github.com/xen-re/dsh-opencode-go-pulse#readme",
+  "bugs": {
+    "url": "https://github.com/xen-re/dsh-opencode-go-pulse/issues"
+  },
   "type": "module",
   "exports": {
     ".": "./index.js",
