@@ -6,11 +6,11 @@
   "author": "renx",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xen-re/dsh-opencode-go-pulse.git"
+    "url": "git+https://github.com/ordframe/dsh-opencode-go-pulse.git"
   },
-  "homepage": "https://github.com/xen-re/dsh-opencode-go-pulse#readme",
+  "homepage": "https://github.com/ordframe/dsh-opencode-go-pulse#readme",
   "bugs": {
-    "url": "https://github.com/xen-re/dsh-opencode-go-pulse/issues"
+    "url": "https://github.com/ordframe/dsh-opencode-go-pulse/issues"
   },
   "type": "module",
   "exports": {

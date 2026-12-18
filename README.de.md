@@ -45,10 +45,10 @@ Falls deine Installation verlinkte Bundles nicht sofort übernimmt, DSH neu lade
 
 ### Von GitHub
 
-Das Repository ist öffentlich unter [xen-re/dsh-opencode-go-pulse](https://github.com/xen-re/dsh-opencode-go-pulse):
+Das Repository ist öffentlich unter [ordframe/dsh-opencode-go-pulse](https://github.com/ordframe/dsh-opencode-go-pulse):
 
 ```sh
-dsh plugin --profile <profil> add github:xen-re/dsh-opencode-go-pulse
+dsh plugin --profile <profil> add github:ordframe/dsh-opencode-go-pulse
 ```
 
 Der npm-Name `dsh-opencode-go-pulse` war bei Erstellung frei. Dieses Release wurde **nicht** auf npm veröffentlicht.

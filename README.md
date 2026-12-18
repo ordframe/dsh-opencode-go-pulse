@@ -47,10 +47,10 @@ Restart or reload DSH if your installation does not apply linked bundles live. T
 
 ### From GitHub
 
-The repository is public at [xen-re/dsh-opencode-go-pulse](https://github.com/xen-re/dsh-opencode-go-pulse):
+The repository is public at [ordframe/dsh-opencode-go-pulse](https://github.com/ordframe/dsh-opencode-go-pulse):
 
 ```sh
-dsh plugin --profile <profile> add github:xen-re/dsh-opencode-go-pulse
+dsh plugin --profile <profile> add github:ordframe/dsh-opencode-go-pulse
 ```
 
 The npm name `dsh-opencode-go-pulse` was unclaimed when the repository was created. This release has **not** been published to npm.

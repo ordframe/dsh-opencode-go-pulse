@@ -9,6 +9,7 @@ Calmer, native-pass redesign in the DSH visual language.
 - Replaced the three tall vertical tubes with one calm single-column report of horizontal quota rows: status dot, label, right-aligned percentage, thin neutral progress track, and reset countdown.
 - Simplified the panel header (small neutral mark, concise title and one-line used-share subtitle) and neutralised trend sparklines.
 - Updated README previews to real screenshots of the v0.2.0 panel and pill, refreshed English/German documentation, and bumped the package to 0.2.0.
+- Moved the canonical public repository to the `ordframe` organization.
 
 ## 0.1.0 — 2026-12-17
 
