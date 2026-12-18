@@ -2,25 +2,27 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-<img src="docs/chip.png" width="374" alt="OpenCode Go Pulse in der DSH-Eingabedock, mit Genutzt: 5h 7%, Woche 2%, Monat 1%" />
+<img src="docs/chip.png" width="318" alt="OpenCode Go Pulse als ruhige, rahmenlose Dock-Pille: neutrales Zeichen, gelber Statuspunkt und 5h 82%, Woche 47%, Monat 23%" />
+
+<img src="docs/panel.png" width="376" alt="OpenCode Go Pulse Detailpanel mit drei waagerechten Kontingentzeilen, gelbem und grünen Statuspunkten, Reset-Countdowns und neutralen Sparklines für den lokalen Verlauf" />
 
 **Ein eigener, ruhiger Usage-Tracker für [OpenCode Go](https://opencode.ai/docs/go/) in der Web-Oberfläche des [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).**
 
-OpenCode Go Pulse ergänzt eine kleine Instrumenten-Pille unter dem Eingabefeld. Sie zeigt auf einen Blick, wie viel der drei Kontingentfenster gerade verbraucht ist. Ein Klick öffnet eine fokussierte Ansicht mit den drei Prozentwerten, Reset-Countdowns und einem lokalen Verlauf aus eigenen Messpunkten.
+OpenCode Go Pulse ergänzt eine ruhige, nativ wirkende Anzeige in der DSH-Eingabedock. Sie zeigt auf einen Blick, wie viel der drei Kontingentfenster gerade verbraucht ist. Ein Klick öffnet eine fokussierte Ansicht mit den drei Prozentwerten, Reset-Countdowns und einem lokalen Verlauf aus eigenen Messpunkten.
 
 Das Plugin ist ein unabhängiger, eigenständig geschriebener DSH-Bundle für `0.3.0-rc.4` ohne Laufzeit-Abhängigkeiten. Es gehört weder zu OpenCode noch zu DeepSeek.
 
 ## Funktionen
 
-- **Pulse-Pille für zwischendurch** — das dreispaltige Glyph ist zugleich Markenzeichen und Live-Anzeige; danach folgen das ausdrückliche Wort **Genutzt** und die Prozente für das rollende 5-Stunden-Fenster, die Woche und den Monat. Niedrige grüne Werte lassen sich so nicht als Restguthaben missverstehen.
-- **Kompaktes Detailpanel** — die Unterzeile nennt ausdrücklich den genutzten Anteil; darüber stehen große Prozentwerte über senkrechten Füllrohren und darunter die Reset-Countdowns. Der genaue Reset-Zeitpunkt steckt im Titel und in visuell verstecktem Screenreader-Text. Dieser exakte Zeitpunkt ist derzeit nur per Zeiger-Hover und für Screenreader verfügbar, nicht immer sichtbar.
-- **Druckampel** — normal unter `75 %`, gelb ab `75 %`, rot ab `90 %` oder wenn OpenCode für ein Fenster einen anderen Status als `ok` meldet. Die Schwellen sind konfigurierbar. Semantische Statusfarben werden vor Verwendung als Schrift oder Füllung 50/50 mit der primären Label-Farbe des Hosts gemischt; die berechnete Textkontrastquote bleibt in beiden installierten Paletten auf Pille, Panel und getönten Badges über `4,5:1`.
+- **Ruhige, native Dock-Pille** — im Ruhezustand transparent und rahmenlos, mit derselben Typografie, Tabellenziffern, Hover-Fläche und Fokusbehandlung wie die eingebauten Statistiken. Ein neutrales Drei-Balken-Zeichen und kompakte Werte (`OpenCode Go · 5h 82% · Woche 47% · Monat 23%`) stehen inline. Es gibt keine farbige Kapsel und keinen getönten Hintergrund.
+- **Farbe nur als Statusanzeige** — ein 6-px-Punkt neben dem Zeichen und je einer neben jedem Fenster zeigen den Druck: grün unter `75 %`, gelb ab `75 %`, rot ab `90 %` oder wenn OpenCode einen anderen Status als `ok` meldet. Die Schwellen sind konfigurierbar. Die Punkt-Farben werden 50/50 mit der primären Label-Farbe des Hosts gemischt, damit sie in beiden installierten Paletten klar unterscheidbar bleiben.
+- **Ein aufgeräumtes Panel** — das Panel ist ein ruhiger einspaltiger Bericht: kleines neutrales Zeichen, Titel und Unterzeile mit dem ausdrücklichen Hinweis auf den genutzten Anteil, dann drei waagerechte Zeilen. Jede Zeile enthält Statuspunkt, Fensterbezeichnung, rechtsbündigen Prozentwert, einen dünnen neutralen Fortschrittsbalken und den Reset-Countdown. Der exakte Reset-Zeitpunkt ist über den Titel und visuell versteckten Screenreader-Text verfügbar, aber kein stets sichtbarer Text.
 - **Lokaler Verlauf** — Pulse speichert Prozentänderungen, solange DSH läuft, und zeichnet je Fenster eine Sparkline für den aktuellen Zyklus. Angezeigt wird nur Beobachtetes (`+2 % in 2 Std. 15 Min.`) — keine vorgetäuschte Abrechnungsprognose. In den ersten zehn Minuten erklärt eine gemeinsame Zeile, wie die Basis entsteht, statt drei identischer scheinbar hängender Zeilen.
 - **Ehrliche Zustände** — fehlender Schlüssel, abgelehnter Schlüssel, Drosselung/Ausfall, Timeout, unerwartete Antwort und ein veralteter letzter Stand haben jeweils eine eigene Meldung statt einer falschen Null.
 - **Zweisprachig** — Englisch und Deutsch folgen der DSH-Spracheinstellung live.
 - **Ruhig und begrenzt** — höchstens eine gecachte Abfrage pro Minute im Normalbetrieb, geteilt zwischen offenen Tabs; manuelles Aktualisieren umgeht den Cache. Im Hintergrund pausiert das Polling.
 
-Das Bild oben ist die finale installierte Pille, schreibgeschützt im laufenden DSH-Fenster aufgenommen. Die Werte sind eine Momentaufnahme dieses Prüfmoments.
+Beide Bilder oben zeigen das echte v0.2.0-Bundle im laufenden DSH (dunkles Theme, deutsche Oberfläche, Fenster 1282 × 821). Prozentwerte und Trendangaben sind eine Momentaufnahme dieses Prüfmoments.
 
 ## Voraussetzungen
 
@@ -58,11 +60,11 @@ Der npm-Name `dsh-opencode-go-pulse` war bei Erstellung frei. Dieses Release wur
 ## Bedienung
 
 1. In einer beliebigen Unterhaltung sitzt die Pille im Dock unter dem Eingabefeld, neben den eingebauten Statistiken und dem Kontextmesser.
-2. Die drei Werte sind direkt ablesbar. Farbe und Tönung richten sich nach dem Fenster mit dem höchsten Druck.
+2. Die drei Werte sind direkt ablesbar. Text, Zeichen und Fortschrittsbalken bleiben neutral; nur die kleinen Statuspunkte tragen Farbe.
 3. Klick auf die Pille öffnet das Panel.
 4. Der Kreis-Pfeil erzwingt einen frischen Abruf und nutzt währenddessen `aria-disabled`, damit der Tastaturfokus nicht verloren geht. `Esc` oder das Schließen-Symbol schließen das Panel und geben den Fokus an die Pille zurück. Ein Klick außerhalb oder ein Tab zu einem äußeren Bedienelement schließt es und lässt den Fokus am Ziel. `Esc` wird nur behandelt, solange der Fokus in Pille oder Panel liegt.
 
-Das Panel enthält Kopfbereich mit manuellem Aktualisieren, die drei offiziellen Kontingentfenster (`rolling` = 5 Stunden, `weekly`, `monthly`) mit Prozentwert und Reset-Countdown, den lokalen Verlauf je Fenster sowie Fußzeilen mit letztem erfolgreichen Abruf und Aktualisierungsintervall. Schlägt ein Abruf fehl, bleibt der letzte gute Stand mit einem gelben Erklärungsbanner sichtbar.
+Das Panel enthält einen Kopfbereich mit neutralem Zeichen, Titel, ausdrücklicher Unterzeile zum genutzten Anteil, manuellem Aktualisieren und Schließen. Die drei offiziellen Kontingentfenster (`rolling` = 5 Stunden, `weekly`, `monthly`) erscheinen als je eine waagerechte Zeile mit Statuspunkt, Bezeichnung, rechtsbündigem Wert, neutralem Fortschrittsbalken und Reset-Countdown. Darunter folgen der lokale Verlauf je Fenster sowie Fußzeilen mit letztem erfolgreichen Abruf und Aktualisierungsintervall. Schlägt ein Abruf fehl, bleibt der letzte gute Stand mit einem Erklärungsbanner sichtbar.
 
 **Verlaufszustände:** Solange alle drei Fenster noch zu wenig Daten haben, erklärt eine gemeinsame Zeile, dass die Basis gesammelt wird und Trends bei Änderung oder beim nächsten Messpunkt im Zehn-Minuten-Takt erscheinen, solange das Polling läuft. Danach zeigen die Zeilen `Unverändert seit …` für einen flachen Lauf oder `+N % in …` für einen Anstieg; ein einzelnes Fenster ohne Daten zeigt `Basis wird aufgebaut…`. Ein Punkt wird sofort bei Prozentänderung gespeichert, zusätzlich alle zehn Minuten ein unveränderter Herzschlag. Der Verlauf überlebt ein erneutes Öffnen von DSH; Messpunkte entstehen nur, solange DSH geöffnet ist und eine Seite abfragt.
 
@@ -125,7 +127,7 @@ Das offizielle Antwortformat ist `{ "usage": { "rolling": { "status", "percent",
 
 `client.js` ist ein handgeschriebenes `window.__ModuleLoader__.load`-Modul mit der ID `dsh-opencode-go-pulse`. Es registriert die eigenen Sprachwörterbücher und einen Eintrag in `conversation.composer.dock` mit Reihenfolge `20`, hinter den eingebauten Statistik-Pillen. Aus der DSH-Modultabelle kommen nur `react` und `react-dom`; kein Harness-Client-Paket wird als Laufzeitwert importiert.
 
-Der Wurzelknoten der Pille benennt einen CSS-Anker. Das Panel wird an `document.body` portaliert, über der Pille verankert und fällt bei Platzmangel nach unten sowie in hohe/abgeschnittene Platzierungen zurück. Farben kommen ausschließlich aus DSH-Theme-Tokens und `color-mix()` darüber; Statusfarben erben die primäre Label-Farbe des Themes, damit sie auf heller und dunkler Palette lesbar bleiben. Kleine Sekundärtexte nutzen die sekundäre Host-Farbe direkt statt verringerter Deckkraft. Bewegung gibt es nur als Refresh-Rotation, Lade-Atmen und Füllübergang; `prefers-reduced-motion` schaltet alles ab.
+Der Wurzelknoten der Pille benennt einen CSS-Anker. Das Panel wird an `document.body` portaliert, über der Pille verankert und fällt bei Platzmangel nach unten sowie in hohe/abgeschnittene Platzierungen zurück. Farben kommen ausschließlich aus DSH-Theme-Tokens und `color-mix()` darüber. Text, Zeichen, Fortschrittsfüllungen und Sparklines nutzen neutrale primäre/sekundäre Tinte; die semantischen Status-Tokens werden nur für die kleinen Statuspunkte mit der primären Tinte gemischt. Kleine Sekundärtexte nutzen die sekundäre Host-Farbe direkt statt verringerter Deckkraft. Bewegung gibt es nur als Refresh-Rotation, Lade-Atmen und Fortschrittsübergang; `prefers-reduced-motion` schaltet alles ab.
 
 Der Request-Koordinator gibt einem manuellen Refresh die ausschließliche Kontrolle über den Anfrageplatz: Polling-Ticks und Sichtbarkeits-Refreshes werden bis zu dessen Abschluss ignoriert, ein manueller Abruf verdrängt einen älteren Hintergrundabruf. So kann kein Hintergrundabruf die Sequenznummer stehlen und den Spinner dauerhaft aktiv lassen.
 
@@ -148,17 +150,17 @@ npm test
 npm run check
 ```
 
-Live geprüft mit DSH `0.3.0-rc.4` unter Windows, deutscher Oberfläche und dunklem Theme:
+Live geprüft mit DSH `0.3.0-rc.4` unter Windows, deutscher Oberfläche, dunklem Theme und 1282 × 821 Fenster:
 
 - Der Bundle-Manager installierte und rekombinierte das verlinkte Paket mit `application: applied` und ohne Warnungen.
 - Host-Row `include:opencode-go-pulse`: aktiviert, `fiberPhase: active`.
 - Client-Slot `conversation.composer.dock`: Eintrag `opencode-go-pulse`, Reihenfolge `20`, aktiv neben den eingebauten Einträgen `activity` und `usage`.
 - Der echte Host las den vorhandenen DSH-Zugang, erhielt Live-Prozente von `opencode.ai`, speicherte einen bereinigten Verlaufspunkt und gab den Schlüssel nicht preis.
-- Der lokale Verlauf füllte sich anschließend von selbst: Das rollierende Fenster verzeichnete einen echten Anstieg von `5 %` auf `6 %`, während Woche und Monat ihre unveränderten Zehn-Minuten-Herzschlagpunkte erhielten. Damit hatten alle drei Trendzeilen echte Live-Daten.
-- Der Kontrast der gemischten Statusfarben wurde gegen die installierten hellen und dunklen Token-Werte berechnet: Der geringste Textkontrast in den geprüften Zuständen ist `5,13:1` (gelb auf seinem getönten Badge im hellen Theme); alle übrigen Text-/Füllungspaarungen liegen höher. Das ist eine Token-Rechnung, keine Pixelprobe aus einem Screenshot des hellen Themes.
-- Die echte Pille erschien im Dock; ein Klick öffnete das verankerte Panel mit deutscher Sprache. Während des Pollings rückte die Fußzeile ihre Uhrzeit des erfolgreichen Abrufs weiter, und die Pille blieb über mehrere aktive Unterhaltungen hinweg sichtbar. Nach der finalen Überarbeitung bestätigte ein schreibgeschützter Screenshot des neu zusammengesetzten Bundles die neue **Genutzt**-Angabe und die gemischte mintgrüne Statusfarbe in der Live-Pille. Manuelles Aktualisieren ist über Host-Service- und Route-Tests abgedeckt; die Schaltfläche wurde im Live-Test nicht separat angeklickt.
+- Der lokale Verlauf füllte sich über den folgenden Tag von selbst: Beim v0.2.0-Screenshot zeigte das rollierende Fenster einen echten beobachteten Anstieg (`+77 %` in `20 Std. 33 Min.`), die Woche `+45 %` und der Monat `+22 %` – mit echten neutralen Sparklines und aktualisierten Zeitstempeln.
+- Das v0.2.0-Design wurde durch Klick auf die neutrale Dock-Pille im laufenden Fenster geöffnet. Das verankerte Panel zeigte den gelben Punkt des rollierenden Fensters bei `82 %`, grüne Punkte für Woche `47 %` und Monat `23 %`, neutrale Fortschrittsbalken, Live-Reset-Countdowns und den lokalen Verlauf. Die beiden Vorschaubilder in dieser README sind Ausschnitte aus dieser echten Aufnahme.
+- Das Panel wurde über dieselbe Pille geschlossen und der Ruhezustand erneut geprüft. Manuelles Aktualisieren sowie Tastatur-/Fokuspfade bleiben durch Host-/Route-Tests und den früheren Live-Klicktest abgedeckt; der finale visuelle Durchgang hat diese Eingaben nicht separat wiederholt.
 
-Nicht separat live geprüft: Die abschließende Barrierefreiheits-Überarbeitung des geöffneten Panels wurde über Syntaxprüfung, Token-Kontrastrechnung und Codereview verifiziert, nicht über einen zweiten aufgezeichneten Klicktest; der Nutzer war im Fenster aktiv, daher wurde nur die neu zusammengesetzte Pille schreibgeschützt aufgenommen. Das helle Theme sowie erzwungene gelbe/rote Zustände wurden nicht auf dem echten Konto aufgezeichnet. Diese Pfade nutzen dieselbe tokenbasierte Komponente; Schwellen und Farbtonlogik sind logisch getestet.
+Nicht live aufgenommen beim Redesign: helles Theme und ein roter kritischer Zustand wurden auf dem echten Konto nicht erzwungen. Der Kontrast der Statuspunkt-Farben für beide installierten Paletten wurde aus den DSH-Token-Werten berechnet (die gemischten grünen, gelben und roten Töne überschreiten alle den 3:1-Schwellwert für Nicht-Text gegen die geprüften Pillen- und Panelflächen). Neutraler Text nutzt primäre/sekundäre Host-Tinte direkt.
 
 ## Bekannte Grenzen
 
@@ -166,7 +168,7 @@ Nicht separat live geprüft: Die abschließende Barrierefreiheits-Überarbeitung
 - **Prozent statt Geld** — Pulse zeigt offizielle Nutzungsprozente, keine Tokenkosten, Abopreise oder Modell-Multiplikatoren.
 - **Nur lokale Beobachtungen** — der Trend entsteht nur, solange DSH läuft und diese Seite abfragt. Er enthält keine Nutzung von anderen Geräten oder aus Zeiten, in denen DSH geschlossen war.
 - **Bewusst einfacher Trend** — Sparklines zeigen beobachtete Änderung und Durchschnittsrate im aktuellen Zyklus, keine Vorhersage des Limit-Zeitpunkts.
-- **Ein Zugang pro Plugin-Row** — Standard ist die DSH-Credential namens `apiKeyEnv`. Mehrere gleichzeitige Schlüssel oder ein Key-Pool sind nicht Teil von 0.1.0.
+- **Ein Zugang pro Plugin-Row** — Standard ist die DSH-Credential namens `apiKeyEnv`. Mehrere gleichzeitige Schlüssel oder ein Key-Pool sind nicht Teil von 0.2.0.
 - **Plattformen** — mit plattformübergreifenden Node-APIs umgesetzt und unter Windows live geprüft; macOS/Linux sind hier nicht getestet.
 
 ## Lizenz

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-18
+
+Calmer, native-pass redesign in the DSH visual language.
+
+- Replaced the tracked, tinted capsule with a transparent borderless dock pill matching the host statistics: neutral three-bar mark, compact inline readings, subtle hover/focus wash, and no background tint at rest.
+- Moved status colour to small 6 px indicators: one beside the pulse mark and one per quota window. Text, mark, progress fills, sparklines and panel chrome remain neutral.
+- Replaced the three tall vertical tubes with one calm single-column report of horizontal quota rows: status dot, label, right-aligned percentage, thin neutral progress track, and reset countdown.
+- Simplified the panel header (small neutral mark, concise title and one-line used-share subtitle) and neutralised trend sparklines.
+- Updated README previews to real screenshots of the v0.2.0 panel and pill, refreshed English/German documentation, and bumped the package to 0.2.0.
+
 ## 0.1.0 — 2026-12-17
 
 First working release.

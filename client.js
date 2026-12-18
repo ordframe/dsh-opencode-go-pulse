@@ -19,10 +19,9 @@ window.__ModuleLoader__.load({
       'refreshing': 'Refreshing…',
       'close': 'Close usage details',
       'retry': 'Try again',
-      'chip.tooltip': 'Open OpenCode Go usage',
+      'chip.tooltip': 'OpenCode Go used share — open details',
       'chip.loading': 'Checking usage…',
       'chip.name': 'OpenCode Go',
-      'chip.used': 'Used',
       'chip.rolling': '5h',
       'chip.weekly': 'Week',
       'chip.monthly': 'Month',
@@ -88,16 +87,15 @@ window.__ModuleLoader__.load({
 
     const DE = {
       'panel.title': 'OpenCode Go Pulse',
-      'panel.subtitle': 'Genutzter Anteil deines OpenCode-Go-Kontingents',
+      'panel.subtitle': 'Genutzter Anteil deines Kontingents',
       'panel.loading': 'Nutzung wird gelesen…',
       'refresh': 'Nutzung aktualisieren',
       'refreshing': 'Wird aktualisiert…',
       'close': 'Nutzungsdetails schließen',
       'retry': 'Erneut versuchen',
-      'chip.tooltip': 'OpenCode-Go-Nutzung öffnen',
+      'chip.tooltip': 'Genutzter OpenCode-Go-Anteil – Details öffnen',
       'chip.loading': 'Nutzung wird geprüft…',
       'chip.name': 'OpenCode Go',
-      'chip.used': 'Genutzt',
       'chip.rolling': '5h',
       'chip.weekly': 'Woche',
       'chip.monthly': 'Monat',
@@ -173,32 +171,32 @@ window.__ModuleLoader__.load({
 .ogp-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   box-sizing: border-box;
-  height: 24px;
+  height: 22px;
   max-width: 100%;
   margin: 0;
-  padding: 0 10px 0 7px;
-  border: 1px solid color-mix(in srgb, var(--ogp-tone) 26%, var(--dsw-alias-border-l1));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ogp-tone) 8%, var(--dsw-alias-bg-layer-1));
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: transparent;
   color: var(--dsw-alias-label-secondary);
   font: inherit;
   font-variant-numeric: tabular-nums;
   line-height: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .ogp-chip:hover,
 .ogp-chip--open {
-  border-color: color-mix(in srgb, var(--ogp-tone) 44%, var(--dsw-alias-border-l1));
-  background: color-mix(in srgb, var(--ogp-tone) 14%, var(--dsw-alias-bg-layer-1));
+  background: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent));
+  color: var(--dsw-alias-label-primary);
 }
 
 .ogp-chip:active {
-  background: color-mix(in srgb, var(--ogp-tone) 19%, var(--dsw-alias-bg-layer-1));
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);
 }
 
 .ogp-chip:focus-visible,
@@ -221,7 +219,13 @@ window.__ModuleLoader__.load({
 }
 
 .ogp-chip .ogp-glyph {
-  color: var(--ogp-tone);
+  color: var(--dsw-alias-label-secondary);
+  transition: color 120ms ease;
+}
+
+.ogp-chip:hover .ogp-glyph,
+.ogp-chip--open .ogp-glyph {
+  color: var(--dsw-alias-label-primary);
 }
 
 .ogp-glyph--loading {
@@ -230,37 +234,38 @@ window.__ModuleLoader__.load({
 
 .ogp-name {
   color: var(--dsw-alias-label-primary);
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .ogp-stale-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--ogp-tone);
-  color: var(--dsw-alias-bg-base);
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ogp-tone);
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
+}
+
+.ogp-status-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ogp-tone);
 }
 
 .ogp-readings {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-}
-
-.ogp-chip-used {
-  color: var(--dsw-alias-label-secondary);
-  font-weight: 550;
+  gap: 8px;
+  margin-left: 2px;
 }
 
 .ogp-reading {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 3px;
 }
 
 .ogp-reading-label {
@@ -269,17 +274,11 @@ window.__ModuleLoader__.load({
 
 .ogp-reading-value {
   color: var(--dsw-alias-label-primary);
-  font-weight: 600;
-}
-
-.ogp-reading.ogp-tone-warn .ogp-reading-value,
-.ogp-reading.ogp-tone-critical .ogp-reading-value {
-  color: var(--ogp-tone);
+  font-weight: 550;
 }
 
 .ogp-chip-status {
-  color: var(--ogp-tone);
-  font-weight: 550;
+  color: var(--dsw-alias-label-secondary);
 }
 
 .ogp-tone-normal {
@@ -300,8 +299,8 @@ window.__ModuleLoader__.load({
   z-index: 1200;
   box-sizing: border-box;
   width: max-content;
-  min-width: min(392px, calc(100vw - 24px));
-  max-width: min(392px, calc(100vw - 24px));
+  min-width: min(376px, calc(100vw - 24px));
+  max-width: min(376px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   margin: 0;
   padding: 16px;
@@ -370,7 +369,7 @@ window.__ModuleLoader__.load({
 .ogp-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -378,11 +377,9 @@ window.__ModuleLoader__.load({
   display: grid;
   place-items: center;
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ogp-tone) 12%, var(--dsw-alias-bg-layer-2));
-  color: var(--ogp-tone);
+  width: 22px;
+  height: 22px;
+  color: var(--dsw-alias-label-secondary);
 }
 
 .ogp-brand-copy {
@@ -393,14 +390,14 @@ window.__ModuleLoader__.load({
 
 .ogp-title {
   color: var(--dsw-alias-label-primary);
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  line-height: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 18px;
 }
 
 .ogp-subtitle {
-  margin-top: 1px;
+  margin-top: 2px;
   color: var(--dsw-alias-label-secondary);
   font-size: 11px;
   line-height: 16px;
@@ -411,7 +408,7 @@ window.__ModuleLoader__.load({
   flex: none;
   align-items: center;
   gap: 2px;
-  margin: -3px -3px 0 0;
+  margin: -3px -4px 0 0;
 }
 
 .ogp-icon-button {
@@ -445,112 +442,124 @@ window.__ModuleLoader__.load({
 
 .ogp-rule {
   height: 1px;
-  margin: 15px 0 12px;
+  margin: 14px 0 12px;
   border: 0;
   background: var(--dsw-alias-border-l1);
 }
 
 .ogp-windows {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  padding: 4px 0 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 2px 0 0;
 }
 
 .ogp-window {
   display: flex;
   flex-direction: column;
-  align-items: center;
   min-width: 0;
-  padding: 0 8px;
-  text-align: center;
 }
 
-.ogp-window + .ogp-window {
-  border-left: 1px solid var(--dsw-alias-border-l1);
+.ogp-window-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ogp-window-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
 .ogp-window-label {
   color: var(--dsw-alias-label-secondary);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 17px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
 .ogp-window-value {
   display: inline-flex;
   align-items: baseline;
-  margin: 2px 0 11px;
+  flex: none;
   color: var(--dsw-alias-label-primary);
-  font-size: 32px;
-  font-weight: 620;
-  letter-spacing: -0.045em;
-  line-height: 38px;
-}
-
-.ogp-window.ogp-tone-warn .ogp-window-value,
-.ogp-window.ogp-tone-critical .ogp-window-value {
-  color: var(--ogp-tone);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 26px;
 }
 
 .ogp-window-unit {
   margin-left: 2px;
   color: var(--dsw-alias-label-secondary);
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
-.ogp-tube {
+.ogp-meter {
   position: relative;
-  display: block;
-  width: 14px;
-  height: 72px;
-  margin-bottom: 12px;
+  height: 4px;
+  margin-top: 7px;
   overflow: hidden;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ogp-tone) 10%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 78%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent);
 }
 
-.ogp-tube-fill {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+.ogp-meter-fill {
   display: block;
-  min-height: 0;
-  border-radius: 999px;
-  background: var(--ogp-tone);
-  transition: height 320ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dsw-alias-label-primary);
+  opacity: 0.72;
+  transition: width 320ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.ogp-window-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 17px;
+  margin-top: 7px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.ogp-reset {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
 }
 
 .ogp-flag {
   display: inline-flex;
   align-items: center;
-  margin: -4px 0 6px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ogp-tone) 13%, transparent);
+  flex: none;
   color: var(--ogp-tone);
-  font-size: 10px;
-  font-weight: 650;
-  line-height: 15px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .ogp-reset-label {
   color: var(--dsw-alias-label-secondary);
-  font-size: 10.5px;
-  line-height: 15px;
+  font-size: 11px;
+  line-height: 16px;
 }
 
 .ogp-reset-value {
-  min-height: 18px;
-  margin-top: 1px;
   color: var(--dsw-alias-label-primary);
-  font-size: 12px;
-  font-weight: 550;
-  line-height: 18px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .ogp-sr-only {
@@ -570,13 +579,13 @@ window.__ModuleLoader__.load({
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .ogp-trend-title {
   flex: none;
   color: var(--dsw-alias-label-primary);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 17px;
 }
@@ -590,10 +599,10 @@ window.__ModuleLoader__.load({
 
 .ogp-trend-row {
   display: grid;
-  grid-template-columns: minmax(48px, auto) 84px minmax(0, 1fr);
+  grid-template-columns: minmax(52px, auto) 84px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  min-height: 26px;
+  min-height: 25px;
 }
 
 .ogp-trend-label {
@@ -615,7 +624,7 @@ window.__ModuleLoader__.load({
 .ogp-spark {
   display: block;
   overflow: visible;
-  color: var(--ogp-tone);
+  color: var(--dsw-alias-label-secondary);
 }
 
 .ogp-spark-base {
@@ -704,7 +713,7 @@ window.__ModuleLoader__.load({
 }
 
 .ogp-loading .ogp-glyph {
-  color: var(--ogp-tone);
+  color: var(--dsw-alias-label-secondary);
 }
 
 .ogp-empty-mark {
@@ -754,7 +763,7 @@ window.__ModuleLoader__.load({
 .ogp-trend-building {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   margin: 4px 0 1px;
   color: var(--dsw-alias-label-secondary);
   font-size: 11.5px;
@@ -763,7 +772,7 @@ window.__ModuleLoader__.load({
 
 .ogp-trend-building .ogp-glyph {
   flex: none;
-  color: var(--ogp-tone);
+  color: var(--dsw-alias-label-secondary);
 }
 
 @keyframes ogp-spin {
@@ -775,16 +784,17 @@ window.__ModuleLoader__.load({
   50% { opacity: 1; }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 520px) {
   .ogp-chip {
-    gap: 6px;
-    padding: 0 8px 0 6px;
+    gap: 5px;
+    padding: 0 6px;
   }
-  .ogp-chip-used {
+  .ogp-name {
     display: none;
   }
   .ogp-readings {
-    gap: 7px;
+    gap: 6px;
+    margin-left: 0;
   }
 }
 
@@ -795,7 +805,7 @@ window.__ModuleLoader__.load({
   }
   .ogp-chip,
   .ogp-icon-button,
-  .ogp-tube-fill,
+  .ogp-meter-fill,
   .ogp-retry {
     transition: none;
   }
@@ -956,40 +966,29 @@ window.__ModuleLoader__.load({
       }
     }
 
-    const GLYPH_BARS = [
-      { x: 2.2, height: 11 },
-      { x: 9.4, height: 18 },
-      { x: 16.6, height: 14 },
+    const MARK_BARS = [
+      { x: 2, y: 7, height: 9, opacity: 0.52 },
+      { x: 8, y: 1, height: 15, opacity: 0.95 },
+      { x: 14, y: 4, height: 12, opacity: 0.72 },
     ]
 
-    function pulseGlyph(windows, loading) {
+    function pulseMark(loading = false) {
       return h(
         'span',
         { className: 'ogp-glyph' + (loading ? ' ogp-glyph--loading' : ''), 'aria-hidden': 'true' },
         h(
           'svg',
-          { viewBox: '0 0 22 20', width: 22, height: 20, focusable: 'false' },
-          GLYPH_BARS.map((bar, index) => {
-            const value = windows?.[WINDOW_KEYS[index]]?.percent
-            const fraction = typeof value === 'number' && Number.isFinite(value)
-              ? Math.min(1, Math.max(0, value) / 100)
-              : 0
-            const fillHeight = fraction > 0 ? Math.max(bar.height * fraction, 1.9) : 0
-            return h(
-              'g',
-              { key: WINDOW_KEYS[index] },
-              h('rect', {
-                x: bar.x, y: 18 - bar.height, width: 3.2, height: bar.height, rx: 1.6,
-                fill: 'currentColor', opacity: 0.17,
-              }),
-              fillHeight > 0
-                ? h('rect', {
-                    x: bar.x, y: 18 - fillHeight, width: 3.2, height: fillHeight,
-                    rx: Math.min(1.6, fillHeight / 2), fill: 'currentColor',
-                  })
-                : null,
-            )
-          }),
+          { viewBox: '0 0 19 16', width: 16, height: 14, focusable: 'false' },
+          MARK_BARS.map(bar => h('rect', {
+            key: bar.x,
+            x: bar.x,
+            y: bar.y,
+            width: 3.2,
+            height: bar.height,
+            rx: 1.6,
+            fill: 'currentColor',
+            opacity: bar.opacity,
+          })),
         ),
       )
     }
@@ -1283,7 +1282,7 @@ window.__ModuleLoader__.load({
         {
           ref: buttonRef,
           type: 'button',
-          className: 'ogp-chip ogp-tone-' + chipTone + (open ? ' ogp-chip--open' : ''),
+          className: 'ogp-chip' + (open ? ' ogp-chip--open' : ''),
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
           'aria-controls': open ? panelId : undefined,
@@ -1291,7 +1290,8 @@ window.__ModuleLoader__.load({
           title: copy ? copy.title : t('chip.tooltip'),
           onClick: () => setOpen(value => !value),
         },
-        pulseGlyph(data?.windows ?? null, loading && !data && !error),
+        pulseMark(loading && !data && !error),
+        h('span', { className: 'ogp-status-dot ogp-tone-' + chipTone, 'aria-hidden': 'true' }),
         h('span', { className: 'ogp-name' }, t('chip.name')),
         error && data
           ? h('span', { className: 'ogp-stale-mark', 'aria-hidden': 'true' }, '!')
@@ -1300,7 +1300,6 @@ window.__ModuleLoader__.load({
           ? h(
               Fragment,
               null,
-              h('span', { className: 'ogp-chip-used' }, t('chip.used')),
               h(
                 'span',
                 { className: 'ogp-readings' },
@@ -1308,10 +1307,7 @@ window.__ModuleLoader__.load({
                   const window = data.windows[key]
                   return h(
                     'span',
-                    {
-                      key,
-                      className: 'ogp-reading ogp-tone-' + toneForWindow(window, meta),
-                    },
+                    { key, className: 'ogp-reading' },
                     h('span', { className: 'ogp-reading-label' }, t('chip.' + key)),
                     h('span', { className: 'ogp-reading-value' }, formatPercent(window.percent, locale) + '%'),
                   )
@@ -1333,7 +1329,7 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'ogp-brand' },
-            h('span', { className: 'ogp-brand-glyph ogp-tone-normal' }, pulseGlyph(data?.windows ?? null, loading && !data && !error)),
+            h('span', { className: 'ogp-brand-glyph' }, pulseMark(loading && !data && !error)),
             h(
               'div',
               { className: 'ogp-brand-copy' },
@@ -1393,8 +1389,8 @@ window.__ModuleLoader__.load({
         } else if (!data) {
           content = h(
             'div',
-            { className: 'ogp-loading ogp-tone-normal', role: 'status' },
-            pulseGlyph(null, true),
+            { className: 'ogp-loading', role: 'status' },
+            pulseMark(true),
             h('span', null, t('panel.loading')),
           )
         } else {
@@ -1424,35 +1420,56 @@ window.__ModuleLoader__.load({
               const tone = toneForWindow(window, meta)
               const limited = typeof window.status === 'string' && window.status.toLowerCase() !== 'ok'
               const numericPercent = typeof window.percent === 'number' ? window.percent : 0
-              const visualPercent = numericPercent > 0 ? Math.min(100, Math.max(numericPercent, 4)) : 0
+              const meterPercent = Math.min(100, Math.max(0, numericPercent))
               const exactReset = formatDateTime(window.resetsAtMs, locale)
               return h(
                 'div',
                 { key, className: 'ogp-window ogp-tone-' + tone },
-                h('span', { className: 'ogp-window-label' }, t('window.' + key)),
                 h(
-                  'span',
-                  { className: 'ogp-window-value' },
-                  formatPercent(window.percent, locale),
-                  h('span', { className: 'ogp-window-unit' }, '%'),
+                  'div',
+                  { className: 'ogp-window-top' },
+                  h(
+                    'span',
+                    { className: 'ogp-window-title' },
+                    h('span', { className: 'ogp-status-dot', 'aria-hidden': 'true' }),
+                    h('span', { className: 'ogp-window-label' }, t('window.' + key)),
+                  ),
+                  h(
+                    'span',
+                    { className: 'ogp-window-value' },
+                    formatPercent(window.percent, locale),
+                    h('span', { className: 'ogp-window-unit' }, '%'),
+                  ),
                 ),
                 h(
-                  'span',
-                  { className: 'ogp-tube', 'aria-hidden': 'true' },
-                  h('span', { className: 'ogp-tube-fill', style: { height: visualPercent + '%' } }),
-                ),
-                limited
-                  ? h('span', { className: 'ogp-flag', title: window.status }, t('window.limited'))
-                  : null,
-                h('span', { className: 'ogp-reset-label' }, t('resetsIn')),
-                h(
-                  'span',
+                  'div',
                   {
-                    className: 'ogp-reset-value',
-                    title: exactReset,
+                    className: 'ogp-meter',
+                    role: 'progressbar',
+                    'aria-label': t('window.' + key),
+                    'aria-valuemin': 0,
+                    'aria-valuemax': 100,
+                    'aria-valuenow': meterPercent,
                   },
-                  formatCountdown(window.resetsAtMs, now, t),
-                  h('span', { className: 'ogp-sr-only' }, ' ' + t('resetsExact', { time: exactReset })),
+                  h('span', { className: 'ogp-meter-fill', style: { width: meterPercent + '%' } }),
+                ),
+                h(
+                  'div',
+                  { className: 'ogp-window-foot' },
+                  h(
+                    'span',
+                    { className: 'ogp-reset' },
+                    h('span', { className: 'ogp-reset-label' }, t('resetsIn')),
+                    h(
+                      'span',
+                      { className: 'ogp-reset-value', title: exactReset },
+                      formatCountdown(window.resetsAtMs, now, t),
+                      h('span', { className: 'ogp-sr-only' }, ' ' + t('resetsExact', { time: exactReset })),
+                    ),
+                  ),
+                  limited
+                    ? h('span', { className: 'ogp-flag', title: window.status }, t('window.limited'))
+                    : null,
                 ),
               )
             }),
@@ -1460,7 +1477,6 @@ window.__ModuleLoader__.load({
 
           const trendRows = WINDOW_KEYS.map(key => {
             const window = data.windows[key]
-            const tone = toneForWindow(window, meta)
             const trend = window.trend ?? { state: 'insufficient', delta: 0, spanMs: 0 }
             let summary
             if (trend.state === 'rising') {
@@ -1475,7 +1491,7 @@ window.__ModuleLoader__.load({
             }
             return h(
               'div',
-              { key, className: 'ogp-trend-row ogp-tone-' + tone },
+              { key, className: 'ogp-trend-row' },
               h('span', { className: 'ogp-trend-label' }, t('window.' + key)),
               h(Sparkline, { series: window.series }),
               h('span', { className: 'ogp-trend-summary' }, summary),
@@ -1497,8 +1513,8 @@ window.__ModuleLoader__.load({
             buildingBaseline
               ? h(
                   'div',
-                  { className: 'ogp-trend-building ogp-tone-normal' },
-                  pulseGlyph(data.windows, false),
+                  { className: 'ogp-trend-building' },
+                  pulseMark(false),
                   h('span', null, t('trend.building')),
                 )
               : trendRows,

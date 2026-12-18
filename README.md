@@ -2,25 +2,27 @@
 
 [English](README.md) | [Deutsch](README.de.md)
 
-<img src="docs/chip.png" width="374" alt="OpenCode Go Pulse chip in the DeepSeek Harness composer dock, showing Genutzt: 5h 7%, Woche 2%, Monat 1%" />
+<img src="docs/chip.png" width="318" alt="OpenCode Go Pulse as a quiet, borderless dock pill: neutral mark, amber status dot, and 5h 82%, Woche 47%, Monat 23%" />
+
+<img src="docs/panel.png" width="376" alt="OpenCode Go Pulse detail panel with three horizontal quota rows, amber and green status dots, reset countdowns, and neutral local trend sparklines" />
 
 **A calm, own-build usage tracker for [OpenCode Go](https://opencode.ai/docs/go/) inside the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) Web GUI.**
 
-OpenCode Go Pulse adds a small instrument pill below the composer. It shows how much of each quota window is used right now. Click it for a focused panel with the three readings, reset countdowns, and a local trend recorded from your own observations.
+OpenCode Go Pulse adds a quiet, native-looking reading to the composer dock. It shows how much of each quota window is used right now. Click it for a focused panel with the three readings, reset countdowns, and a local trend recorded from your own observations.
 
 It is an independent, dependency-free bundle written from scratch for DSH `0.3.0-rc.4`. It is not affiliated with OpenCode or DeepSeek.
 
 ## What it does
 
-- **Glanceable pulse pill** — a tiny three-column glyph doubles as the app mark and a live usage reading, followed by the word **Used** and the rolling 5-hour, weekly, and monthly percentages, so low green values cannot be mistaken for credit remaining.
-- **One clear panel** — a subtitle states that these are used shares, with large used-percent readouts above vertical tubes, a reset countdown under every window, and the exact reset date and time exposed through the title and visually hidden screen-reader text. That exact time is currently pointer-hover and screen-reader text, not always-visible copy.
-- **Traffic-light pressure** — normal below `75%`, amber from `75%`, red from `90%` or when OpenCode reports a non-`ok` window status. Thresholds are configurable. Semantic status colours are blended 50/50 with the host's primary label ink before being used as foreground or fill, keeping computed text contrast above `4.5:1` against the chip, panel, and tinted badge surfaces in both installed palettes.
+- **Quiet, native dock pill** — transparent and borderless at rest, with the same typography, tabular numerals, hover wash and focus treatment as the shipped statistics. A neutral three-bar mark and compact `OpenCode Go · 5h 82% · Woche 47% · Monat 23%` readings sit inline. There is no coloured capsule or tinted background.
+- **Colour only as a status indicator** — a 6 px dot beside the mark and one beside each window reflect pressure: green below `75%`, amber from `75%`, red from `90%` or when OpenCode reports a non-`ok` status. Thresholds are configurable. The dot inks are blended 50/50 with the host's primary label ink so they stay distinct on both installed palettes.
+- **One clear panel** — the panel is a calm single-column report: a small neutral mark, title, and subtitle stating that these are used shares, then three horizontal rows. Each row has a status dot, window label, right-aligned percentage, a thin neutral progress track, and a reset countdown. The exact reset date and time is available via the reset title and visually hidden screen-reader text. That exact time is not always-visible copy.
 - **Local trend** — Pulse records percentage changes while DSH is running and draws a sparkline per window for the current quota cycle. It reports what was observed (`+2 % in 2 Std. 15 Min.`) and does not pretend to forecast your bill. The first ten minutes show one shared explanation of how the baseline is collected instead of three identical stalled-looking rows.
 - **Honest states** — missing key, rejected key, upstream throttling/outage, timeouts, malformed responses, and a stale last reading each have a specific message instead of a fake zero.
 - **Bilingual** — English and German interface text follows the DSH language setting live.
 - **Quiet and bounded** — one cached request per minute at most during normal polling, re-used across open tabs, with manual refresh bypassing the cache. Polling pauses while the page is hidden.
 
-The screenshot above is the final installed pill, captured read-only in the running DSH window. Percentages in it are a snapshot from that verification moment.
+Both screenshots above are the real v0.2.0 bundle running in DSH (dark theme, German UI, 1282 × 821 window). Percentages and trend summaries are a snapshot from that verification moment.
 
 ## Requirements
 
@@ -60,7 +62,7 @@ Disable or remove **OpenCode Go Pulse** in **Plugins**, or use the matching `dsh
 ## Use
 
 1. Send a prompt or open any existing conversation in DSH. The pulse pill sits in the dock below the composer, alongside the built-in statistics and context meter.
-2. Read the three values at a glance. The glyph color and tint follow the highest pressure across the windows.
+2. Read the three values at a glance. Text, mark and progress tracks stay neutral; the small status dots carry the only colour.
 3. Click the pill to open the detail panel.
 4. Use the circular-arrow button to force a fresh upstream read. It uses `aria-disabled` while busy so keyboard focus is not dropped. `Esc` or the close button closes the panel and returns keyboard focus to the pill. Clicking outside, or tabbing to a control outside the popover, dismisses it and leaves focus on whatever you moved to. Escape is only handled while focus is inside the Pulse pill or panel.
 
@@ -68,9 +70,9 @@ The panel has four areas:
 
 | Area | Meaning |
 | --- | --- |
-| Header | Brand mark, title, manual refresh, close. |
-| Quota windows | Official `percent` used per `rolling` (5-hour), `weekly`, and `monthly` window, plus `resetsAt` as a live countdown. |
-| Local trend | Sparkline per window for the current monotone run. A lower official reading starts a fresh curve for that window only. |
+| Header | Neutral mark, title, explicit used-share subtitle, manual refresh, close. |
+| Quota windows | Official `percent` used per `rolling` (5-hour), `weekly`, and `monthly` window as one horizontal row each: status dot, label, right-aligned value, neutral progress bar, and a reset countdown. |
+| Local trend | Neutral sparkline per window for the current monotone run. A lower official reading starts a fresh curve for that window only. |
 | Footer | When DSH last got a successful reading, and the background refresh interval. If a refresh fails, the last good reading stays visible with an amber explanation banner. |
 
 **Trend states:** while all three windows are still insufficient, one shared message explains that a baseline is being collected and that trends appear with a change or at the next ten-minute sample while polling continues. After that, rows show `Unchanged for …` for a flat run or `+N% over …` for a rise; an individual window still awaiting data uses `Building a baseline…`. A point is stored immediately when the percentage changes, and an unchanged heartbeat is stored every ten minutes. History survives reopening DSH; samples are only collected while DSH is open and a page is polling.
@@ -147,7 +149,7 @@ Pulse keeps the three percentages, statuses, and reset instants. It rejects any 
 
 `client.js` is one hand-authored `window.__ModuleLoader__.load` module with id `dsh-opencode-go-pulse`. It registers its own locale dictionaries and one entry in `conversation.composer.dock` at order `20`, after the shipped statistics pills. It imports only `react` and `react-dom` from the DSH browser module table — no Harness Client package is imported as a runtime value.
 
-The pill's root names a CSS anchor; the panel is portaled to `document.body`, anchored above the trigger, with try-fallbacks below and for tall/clipped placements when space runs out. Colours come only from DSH theme tokens and `color-mix()` over them; status inks inherit the theme's primary label colour so they stay legible on both light and dark palettes. Small secondary labels use the host's secondary ink directly rather than lowered opacity. Motion is limited to a refresh spin, a loading breathe, and the tube fill transition, all disabled under `prefers-reduced-motion`.
+The pill's root names a CSS anchor; the panel is portaled to `document.body`, anchored above the trigger, with try-fallbacks below and for tall/clipped placements when space runs out. Colours come only from DSH theme tokens and `color-mix()` over them. Text, glyphs, progress fills and sparklines use neutral primary/secondary ink; the semantic state tokens mix with primary ink only for the small status dots. Small secondary labels use the host's secondary ink directly rather than lowered opacity. Motion is limited to a refresh spin, a loading breathe, and the progress fill transition, all disabled under `prefers-reduced-motion`.
 
 The request coordinator gives a manual refresh exclusive ownership of the request slot: polling ticks and visibility refreshes are ignored until it settles, and a manual request supersedes an older background read. This prevents a background request from stealing the sequence number and leaving the spinner active forever.
 
@@ -187,17 +189,17 @@ npm test          # or: node --test
 npm run check     # syntax checks for both halves + all tests
 ```
 
-Live verification on DSH `0.3.0-rc.4` (Windows, German UI, dark theme):
+Live verification on DSH `0.3.0-rc.4` (Windows, German UI, dark theme, 1282 × 821 window):
 
 - Bundle manager installed and recomposed the linked package with `application: applied` and no warnings.
 - Host row `include:opencode-go-pulse` is enabled with `fiberPhase: active`.
 - Client slot `conversation.composer.dock` lists occupant `opencode-go-pulse` at order `20` as active beside the shipped `activity` and `usage` entries.
 - The real host read the existing DSH credential, received live percentages from `opencode.ai`, persisted a sanitized history point, and never exposed the key.
-- The local observation log then filled by itself: the rolling window recorded a real rise from `5%` to `6%`, while weekly and monthly gained their ten-minute unchanged heartbeat anchors, giving all three trend rows live data.
-- Contrast for the blended semantic inks was computed against the installed light and dark token values: minimum text contrast in the tested states is `5.13:1` (light amber on its tinted badge) and every other checked text/fill pairing is higher. This is a token calculation, not a pixel sample from a light-theme screenshot.
-- The real chip rendered in the dock, and clicking it opened the anchored panel with the German locale. The footer advanced its successful-read timestamp as polling continued, and the pill stayed present across several different active conversations. After the final polish was applied, a read-only screenshot of the recomposed bundle confirmed the new **Genutzt** tag and blended mint/green status ink in the live pill. Manual refresh is exercised through the host service and route tests; its button was not separately clicked during the live check.
+- The local observation log filled by itself over a day: by the v0.2.0 capture the rolling window showed a real observed rise (`+77%` in `20 Std. 33 Min.`), weekly `+45%`, and monthly `+22%`, with real neutral sparklines and updated timestamps.
+- The v0.2.0 design was opened by clicking the neutral dock pill in the running window. The anchored panel showed the amber rolling dot at `82%`, green dots for weekly `47%` and monthly `23%`, neutral progress tracks, live reset countdowns, and the local trend. The two preview images in this README are crops from that actual capture.
+- The panel was dismissed through the same pill and the resting state was checked again. Manual refresh and keyboard/focus paths remain covered by the host/route tests and the earlier live click-through; the final visual pass did not re-run those inputs separately.
 
-Not covered live in this release: the final accessibility-focused polish to the opened panel was verified by syntax checks, token contrast calculations, and code review rather than a second recorded click-through; the user was active in the window, so only the recomposed chip was captured read-only. Light theme was not separately captured, nor were amber/red states forced on the real account. Those paths share the same token-driven component and are covered by the thresholds/tone logic, not by a synthetic account.
+Not captured live in this redesign: light theme and a red critical state were not forced on the real account. Status-dot ink contrast for both installed palettes was computed from the DSH token values (the mixed green, amber and red tones all exceed the 3:1 non-text threshold against the checked chip and panel surfaces). Neutral text uses primary/secondary host inks directly.
 
 ## Known limitations
 
@@ -205,7 +207,7 @@ Not covered live in this release: the final accessibility-focused polish to the 
 - **Percent, not money** — the three windows are official usage percentages. Pulse does not estimate token cost, subscription price, or per-model multipliers.
 - **Local observations only** — the trend is sampled while DSH runs and this page polls. It is not fetched from OpenCode's account history and does not include usage from other devices or from DSH being closed.
 - **Local trend is simple by design** — current-cycle sparklines show observed change and average rate; they are not a prediction of when a limit will be reached.
-- **One credential per plugin row** — the default follows the DSH credential named by `apiKeyEnv`. Multiple concurrent keys or a multi-key pool are out of scope for 0.1.0.
+- **One credential per plugin row** — the default follows the DSH credential named by `apiKeyEnv`. Multiple concurrent keys or a multi-key pool are out of scope for 0.2.0.
 - **Platform testing** — implemented with cross-platform Node APIs and verified live on Windows; macOS/Linux are untested here.
 
 ## License
