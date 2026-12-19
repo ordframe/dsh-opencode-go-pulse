@@ -1,6 +1,6 @@
 {
   "name": "dsh-opencode-go-pulse",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A quiet, native OpenCode Go quota tracker for the DeepSeek Harness composer dock.",
   "license": "MIT",
   "author": "renx",

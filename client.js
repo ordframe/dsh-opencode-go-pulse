@@ -784,16 +784,25 @@ window.__ModuleLoader__.load({
   50% { opacity: 1; }
 }
 
-@media (max-width: 520px) {
-  .ogp-chip {
-    gap: 5px;
-    padding: 0 6px;
+@media (max-width: 767px) {
+  .ogp-anchor {
+    flex: none;
   }
   .ogp-name {
     display: none;
   }
+}
+
+@media (max-width: 520px) {
+  .ogp-chip {
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .ogp-reading-label {
+    display: none;
+  }
   .ogp-readings {
-    gap: 6px;
+    gap: 4px;
     margin-left: 0;
   }
 }

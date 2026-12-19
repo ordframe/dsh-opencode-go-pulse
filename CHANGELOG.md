@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-19
+
+- **Mobile dock fit:** the pill no longer shrinks below its content on narrow screens. Below 767 px the product name yields space; below 520 px the three window labels are hidden and the three used percentages remain inline as a compact reading, with the full labelled values still in the accessible name and the detail panel. Prevents the Pulse content from overlapping the host statistics and context meter on phones.
+
 ## 0.2.0 — 2026-12-18
 
 Calmer, native-pass redesign in the DSH visual language.
