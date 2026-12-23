@@ -10,6 +10,17 @@ window.__ModuleLoader__.load({
     const API_URL = '/api/opencode-go-pulse/usage'
     const WINDOW_KEYS = ['rolling', 'weekly', 'monthly']
     const TONE_RANK = { normal: 0, warn: 1, critical: 2 }
+    const ALERT_PREFERENCE_KEY = 'opencode-go-pulse.alerts.preference.v1'
+    const ALERT_STATE_KEY = 'opencode-go-pulse.alerts.state.v1'
+    const ALERT_LOCK_NAME = 'opencode-go-pulse.alerts'
+    const ALERT_MAX_VISIBLE = 6
+    // In-memory fallback for the alert preference and latches. Every write
+    // updates this copy first; when browser storage is blocked or full, reads
+    // use the copy and a dirty value is flushed once storage works again.
+    let alertsPreferenceFallback = null
+    let alertsPreferenceDirty = false
+    let alertStateFallback = null
+    let alertStateDirty = false
 
     const EN = {
       'panel.title': 'OpenCode Go Pulse',
@@ -18,6 +29,17 @@ window.__ModuleLoader__.load({
       'refresh': 'Refresh usage',
       'refreshing': 'Refreshing…',
       'close': 'Close usage details',
+      'alerts.label': 'Usage alerts',
+      'alerts.off': 'Off. Nothing is shown or sent.',
+      'alerts.on.granted': 'On. In-app and browser notifications.',
+      'alerts.on.default': 'On. In-app only — browser notifications aren’t enabled.',
+      'alerts.on.denied': 'On. In-app only — browser notifications are blocked.',
+      'alerts.on.unsupported': 'On. In-app only — this browser has no notifications.',
+      'alerts.limit': 'Checked on visible polls only. Alerts wait while this page is hidden.',
+      'alerts.dismiss': 'Dismiss alerts',
+      'alert.message': '{window} {percent} · resets at {time}',
+      'alert.notificationTitle': 'OpenCode Go · {window} {percent}',
+      'alert.notificationBody': 'Resets at {time}',
       'retry': 'Try again',
       'chip.tooltip': 'OpenCode Go used share — open details',
       'chip.loading': 'Checking usage…',
@@ -27,6 +49,7 @@ window.__ModuleLoader__.load({
       'chip.monthly': 'Month',
       'chip.error.notConfigured': 'Key missing',
       'chip.error.unauthorized': 'Key rejected',
+      'chip.error.subscriptionRequired': 'No Go plan',
       'chip.error.busy': 'Service busy',
       'chip.error.offline': 'Offline',
       'chip.error.hostUnreachable': 'Host offline',
@@ -67,6 +90,8 @@ window.__ModuleLoader__.load({
       'error.notConfigured.body': 'Add an API key for the opencode-go provider under Settings → Models. Pulse reads OPENCODE_GO_API_KEY from your DSH credentials.',
       'error.unauthorized.title': 'OpenCode Go rejected your key',
       'error.unauthorized.body': 'Check or replace OPENCODE_GO_API_KEY under Settings → Models, then try again.',
+      'error.subscriptionRequired.title': 'OpenCode Go subscription required',
+      'error.subscriptionRequired.body': 'This key is valid but isn’t covered by an active OpenCode Go subscription. Check your Go, Go Plus, or Go Teams plan in the OpenCode Console, then try again.',
       'error.busy.title': 'Usage service is busy',
       'error.busy.body': 'OpenCode is rate limiting usage reads right now. Wait a moment and try again.',
       'error.unavailable.title': 'Usage service is unavailable',
@@ -92,6 +117,17 @@ window.__ModuleLoader__.load({
       'refresh': 'Nutzung aktualisieren',
       'refreshing': 'Wird aktualisiert…',
       'close': 'Nutzungsdetails schließen',
+      'alerts.label': 'Nutzungshinweise',
+      'alerts.off': 'Aus. Es wird nichts angezeigt oder gesendet.',
+      'alerts.on.granted': 'Ein. Hinweise in DSH und Browser-Benachrichtigungen.',
+      'alerts.on.default': 'Ein. Vorerst nur in DSH – Browser-Benachrichtigungen sind nicht aktiviert.',
+      'alerts.on.denied': 'Ein. Nur in DSH – Browser-Benachrichtigungen sind blockiert.',
+      'alerts.on.unsupported': 'Ein. Nur in DSH – dieser Browser unterstützt keine Benachrichtigungen.',
+      'alerts.limit': 'Wird nur bei sichtbaren Polls geprüft. Solange diese Seite ausgeblendet ist, warten Hinweise.',
+      'alerts.dismiss': 'Hinweise schließen',
+      'alert.message': '{window} {percent} · Zurücksetzung um {time}',
+      'alert.notificationTitle': 'OpenCode Go · {window} {percent}',
+      'alert.notificationBody': 'Zurücksetzung um {time}',
       'retry': 'Erneut versuchen',
       'chip.tooltip': 'Genutzter OpenCode-Go-Anteil – Details öffnen',
       'chip.loading': 'Nutzung wird geprüft…',
@@ -101,6 +137,7 @@ window.__ModuleLoader__.load({
       'chip.monthly': 'Monat',
       'chip.error.notConfigured': 'Schlüssel fehlt',
       'chip.error.unauthorized': 'Schlüssel abgelehnt',
+      'chip.error.subscriptionRequired': 'Kein Go-Abo',
       'chip.error.busy': 'Dienst ausgelastet',
       'chip.error.offline': 'Offline',
       'chip.error.hostUnreachable': 'Host offline',
@@ -141,6 +178,8 @@ window.__ModuleLoader__.load({
       'error.notConfigured.body': 'Hinterlege unter Einstellungen → Modelle einen API-Schlüssel für den Anbieter opencode-go. Pulse liest OPENCODE_GO_API_KEY aus deinen DSH-Zugangsdaten.',
       'error.unauthorized.title': 'OpenCode Go hat deinen Schlüssel abgelehnt',
       'error.unauthorized.body': 'Prüfe oder ersetze OPENCODE_GO_API_KEY unter Einstellungen → Modelle und versuche es erneut.',
+      'error.subscriptionRequired.title': 'OpenCode-Go-Abo erforderlich',
+      'error.subscriptionRequired.body': 'Dieser Schlüssel ist gültig, aber nicht von einem aktiven OpenCode-Go-Abo abgedeckt. Prüfe dein Abo (Go, Go Plus oder Go Teams) in der OpenCode-Konsole und versuche es erneut.',
       'error.busy.title': 'Nutzungsdienst ist ausgelastet',
       'error.busy.body': 'OpenCode begrenzt gerade die Abfragen. Warte einen Moment und versuche es erneut.',
       'error.unavailable.title': 'Nutzungsdienst ist nicht erreichbar',
@@ -201,7 +240,8 @@ window.__ModuleLoader__.load({
 
 .ogp-chip:focus-visible,
 .ogp-icon-button:focus-visible,
-.ogp-retry:focus-visible {
+.ogp-retry:focus-visible,
+.ogp-alert-toggle:focus-visible {
   outline: 2px solid var(--dsw-alias-brand-primary);
   outline-offset: 2px;
 }
@@ -356,6 +396,18 @@ window.__ModuleLoader__.load({
   max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
   align-self: safe start;
   justify-self: start;
+}
+
+@position-try --ogp-toast-tall {
+  position-area: none;
+  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  bottom: auto;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  align-self: start;
+  justify-self: end;
 }
 
 .ogp-head {
@@ -760,6 +812,157 @@ window.__ModuleLoader__.load({
   cursor: default;
 }
 
+.ogp-preferences {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 13px;
+}
+
+.ogp-alert-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ogp-switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: 28px;
+  height: 16px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent);
+  transition: background-color 120ms ease;
+}
+
+.ogp-switch-thumb {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-2));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent);
+  transition: transform 140ms ease;
+}
+
+.ogp-alert-toggle[aria-checked="true"] .ogp-switch {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 62%, transparent);
+}
+
+.ogp-alert-toggle[aria-checked="true"] .ogp-switch-thumb {
+  transform: translateX(12px);
+}
+
+.ogp-preference-note {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 10.5px;
+  line-height: 15px;
+}
+
+.ogp-alert-toast {
+  position: fixed;
+  position-anchor: var(--ogp-anchor);
+  z-index: 1190;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(344px, calc(100vw - 24px));
+  top: auto;
+  bottom: calc(anchor(top) + 10px);
+  left: anchor(left);
+  right: 12px;
+  align-self: end;
+  justify-self: start;
+  height: fit-content;
+  position-try-fallbacks: --ogp-panel-below, --ogp-panel-wide-below, --ogp-toast-tall;
+}
+
+@supports not (anchor-name: --x) {
+  .ogp-alert-toast {
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: auto;
+    left: auto;
+    right: 12px;
+    width: min(344px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+  }
+}
+
+.ogp-alert-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-2));
+  box-shadow: var(--dsw-elevation-prominent, 0 16px 40px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent));
+  backdrop-filter: var(--dsw-menu-backdrop-filter, blur(20px));
+}
+
+.ogp-alert-inline {
+  margin-bottom: 14px;
+}
+
+.ogp-alert-inline .ogp-alert-box {
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: none;
+}
+
+.ogp-alert-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ogp-alert-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ogp-alert-row .ogp-status-dot {
+  margin-top: 5px;
+}
+
+.ogp-alert-text {
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 11.5px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.ogp-alert-box .ogp-icon-button {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -3px -2px 0 0;
+}
+
 .ogp-trend-building {
   display: flex;
   align-items: center;
@@ -815,7 +1018,9 @@ window.__ModuleLoader__.load({
   .ogp-chip,
   .ogp-icon-button,
   .ogp-meter-fill,
-  .ogp-retry {
+  .ogp-retry,
+  .ogp-switch,
+  .ogp-switch-thumb {
     transition: none;
   }
 }
@@ -921,12 +1126,317 @@ window.__ModuleLoader__.load({
       return worst
     }
 
+    function browserStorage() {
+      try {
+        if (typeof localStorage === 'undefined') return null
+        return localStorage
+      } catch {
+        return null
+      }
+    }
+
+    function storageRead(key) {
+      const storage = browserStorage()
+      if (storage === null) return { available: false, value: null }
+      try {
+        return { available: true, value: storage.getItem(key) }
+      } catch {
+        return { available: false, value: null }
+      }
+    }
+
+    function storageWrite(key, value) {
+      const storage = browserStorage()
+      if (storage === null) return false
+      try {
+        storage.setItem(key, value)
+        return true
+      } catch {
+        return false
+      }
+    }
+
+    function parseAlertState(raw) {
+      if (raw === null || raw === undefined) return null
+      try {
+        const parsed = JSON.parse(raw)
+        return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null
+      } catch {
+        return null
+      }
+    }
+
+    function alertStorageChange(key) {
+      return {
+        preference: key === null || key === ALERT_PREFERENCE_KEY,
+        state: key === null || key === ALERT_STATE_KEY,
+      }
+    }
+
+    function shouldEvaluateAlerts(enabled, visibilityState) {
+      return enabled === true && visibilityState === 'visible'
+    }
+
+    function shouldEvaluateAlertsFromStorage(enabled, visibilityState) {
+      return shouldEvaluateAlerts(enabled, visibilityState) && readAlertsPreference()
+    }
+
+    function runWithAlertLock(task) {
+      let ran = false
+      const run = () => {
+        if (ran) return
+        ran = true
+        task()
+      }
+      try {
+        const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
+        if (locks !== undefined && locks !== null && typeof locks.request === 'function') {
+          Promise.resolve(locks.request(ALERT_LOCK_NAME, () => run())).catch(run)
+          return
+        }
+      } catch {
+        // Fall through to local evaluation.
+      }
+      run()
+    }
+
+    function readAlertsPreference() {
+      if (alertsPreferenceDirty) {
+        if (storageWrite(ALERT_PREFERENCE_KEY, alertsPreferenceFallback === true ? '1' : '0')) {
+          alertsPreferenceDirty = false
+        }
+        return alertsPreferenceFallback === true
+      }
+      const stored = storageRead(ALERT_PREFERENCE_KEY)
+      if (!stored.available) return alertsPreferenceFallback === true
+      alertsPreferenceFallback = stored.value === '1'
+      return alertsPreferenceFallback
+    }
+
+    function writeAlertsPreference(enabled) {
+      const next = enabled === true
+      alertsPreferenceFallback = next
+      if (storageWrite(ALERT_PREFERENCE_KEY, next ? '1' : '0')) {
+        alertsPreferenceDirty = false
+      } else {
+        // Blocked, full or disabled storage: keep the switch working for this
+        // page lifetime and flush the preference when storage returns.
+        alertsPreferenceDirty = true
+      }
+    }
+
+    function readAlertState() {
+      if (alertStateDirty) {
+        if (alertStateFallback !== null && storageWrite(ALERT_STATE_KEY, alertStateFallback)) {
+          alertStateDirty = false
+        }
+        return parseAlertState(alertStateFallback)
+      }
+      const stored = storageRead(ALERT_STATE_KEY)
+      if (!stored.available) return parseAlertState(alertStateFallback)
+      alertStateFallback = stored.value
+      return parseAlertState(stored.value)
+    }
+
+    function writeAlertState(state) {
+      let raw
+      try {
+        raw = JSON.stringify(state)
+      } catch {
+        return
+      }
+      if (typeof raw !== 'string') return
+      alertStateFallback = raw
+      if (storageWrite(ALERT_STATE_KEY, raw)) {
+        alertStateDirty = false
+      } else {
+        // Keep latches in memory so the running page still de-duplicates.
+        alertStateDirty = true
+      }
+    }
+
+    function readNotificationPermission() {
+      try {
+        if (typeof Notification === 'undefined') return 'unsupported'
+        const permission = Notification.permission
+        return permission === 'granted' || permission === 'denied' || permission === 'default'
+          ? permission
+          : 'unsupported'
+      } catch {
+        return 'unsupported'
+      }
+    }
+
+    function requestNotificationPermission(onChange) {
+      try {
+        if (readNotificationPermission() !== 'default') return
+        if (typeof Notification.requestPermission !== 'function') return
+        const result = Notification.requestPermission(() => onChange(readNotificationPermission()))
+        if (result !== null && typeof result === 'object' && typeof result.then === 'function') {
+          result.then(
+            () => onChange(readNotificationPermission()),
+            () => onChange(readNotificationPermission()),
+          )
+        }
+      } catch {
+        onChange(readNotificationPermission())
+      }
+    }
+
+    function alertThresholds(meta) {
+      const warn = typeof meta?.warnPercent === 'number' && Number.isFinite(meta.warnPercent)
+        ? meta.warnPercent
+        : 75
+      let critical = typeof meta?.criticalPercent === 'number' && Number.isFinite(meta.criticalPercent)
+        ? meta.criticalPercent
+        : 90
+      if (!(critical > warn)) critical = Math.min(100, warn + 1)
+      return { warnPercent: warn, criticalPercent: critical }
+    }
+
+    function emptyAlertWindowState() {
+      return { cycle: null, warned: false, critical: false }
+    }
+
+    function normalizeAlertWindowState(state) {
+      if (state === null || typeof state !== 'object') return emptyAlertWindowState()
+      return {
+        cycle: typeof state.cycle === 'string' ? state.cycle : null,
+        warned: state.warned === true,
+        critical: state.critical === true,
+      }
+    }
+
+    /**
+     * Pure alert decision engine. One evaluation consumes a successful usage
+     * payload and returns the alerts that crossed a threshold. It keeps only
+     * per-window cycle markers and alert latches, so the same state can be
+     * persisted and replayed without replaying old alerts. Failed or stale
+     * payloads are ignored without touching the latches.
+     */
+    class AlertEngine {
+      constructor(stored) {
+        this.hydrate(stored)
+      }
+
+      hydrate(stored) {
+        const windows = stored !== null && typeof stored === 'object'
+          && stored.version === 1 && stored.windows !== null && typeof stored.windows === 'object'
+          ? stored.windows
+          : null
+        this.windows = {}
+        for (const key of WINDOW_KEYS) {
+          this.windows[key] = normalizeAlertWindowState(windows === null ? null : windows[key])
+        }
+      }
+
+      snapshot() {
+        const windows = {}
+        for (const key of WINDOW_KEYS) windows[key] = { ...this.windows[key] }
+        return { version: 1, windows }
+      }
+
+      evaluate(body) {
+        if (body === null || typeof body !== 'object') return []
+        if (body.ok !== true || body.source === 'stale') return []
+        if (body.windows === null || typeof body.windows !== 'object') return []
+        const { warnPercent, criticalPercent } = alertThresholds(body.meta)
+        const alerts = []
+        for (const key of WINDOW_KEYS) {
+          const window = body.windows[key]
+          if (window === null || typeof window !== 'object') continue
+          if (typeof window.percent !== 'number' || !Number.isFinite(window.percent)) continue
+          const cycle = typeof window.resetsAt === 'string' && window.resetsAt !== ''
+            ? window.resetsAt
+            : null
+          if (cycle === null) continue
+          const resetsAtMs = typeof window.resetsAtMs === 'number' && Number.isFinite(window.resetsAtMs)
+            ? window.resetsAtMs
+            : Date.parse(cycle)
+          if (!Number.isFinite(resetsAtMs)) continue
+          const percent = window.percent
+          const limited = typeof window.status === 'string' && window.status.toLowerCase() !== 'ok'
+          const entry = this.windows[key]
+          if (entry.cycle !== cycle) {
+            entry.cycle = cycle
+            entry.warned = false
+            entry.critical = false
+          }
+          const atWarn = percent >= warnPercent
+          // A non-ok status shares the critical latch while it persists. The
+          // first ok reading below the critical threshold clears the latch,
+          // which re-arms both critical and limit alerts for this cycle.
+          const atCritical = limited || percent >= criticalPercent
+          if (!atWarn) entry.warned = false
+          if (!atCritical) entry.critical = false
+          if (atCritical) {
+            if (!entry.critical) {
+              entry.critical = true
+              if (atWarn) entry.warned = true
+              alerts.push({
+                window: key,
+                kind: limited ? 'limit' : 'critical',
+                percent,
+                resetsAt: cycle,
+                resetsAtMs,
+              })
+            }
+          } else if (atWarn && !entry.warned) {
+            entry.warned = true
+            alerts.push({ window: key, kind: 'warn', percent, resetsAt: cycle, resetsAtMs })
+          }
+        }
+        return alerts
+      }
+    }
+
+    function alertTone(kind) {
+      return kind === 'warn' ? 'warn' : 'critical'
+    }
+
+    function alertPreferenceNote(enabled, permission, t) {
+      if (!enabled) return t('alerts.off')
+      if (permission === 'granted') return t('alerts.on.granted')
+      if (permission === 'denied') return t('alerts.on.denied')
+      if (permission === 'unsupported') return t('alerts.on.unsupported')
+      return t('alerts.on.default')
+    }
+
+    function alertMessage(alert, t, locale) {
+      return t('alert.message', {
+        window: t('window.' + alert.window),
+        percent: formatPercent(alert.percent, locale) + '%',
+        time: formatDateTime(alert.resetsAtMs, locale),
+      })
+    }
+
+    function showBrowserNotification(alert, t, locale) {
+      if (readNotificationPermission() !== 'granted') return
+      try {
+        new Notification(
+          t('alert.notificationTitle', {
+            window: t('window.' + alert.window),
+            percent: formatPercent(alert.percent, locale) + '%',
+          }),
+          {
+            body: t('alert.notificationBody', { time: formatDateTime(alert.resetsAtMs, locale) }),
+            tag: 'opencode-go-pulse-' + alert.window + '-' + alert.kind,
+          },
+        )
+      } catch {
+        // Some browser shells cannot construct notifications; the in-app
+        // alert remains the reliable channel.
+      }
+    }
+
     function errorCopy(code, t) {
       switch (code) {
         case 'not-configured':
           return { title: t('error.notConfigured.title'), body: t('error.notConfigured.body') }
         case 'unauthorized':
           return { title: t('error.unauthorized.title'), body: t('error.unauthorized.body') }
+        case 'subscription-required':
+          return { title: t('error.subscriptionRequired.title'), body: t('error.subscriptionRequired.body') }
         case 'rate-limited':
           return { title: t('error.busy.title'), body: t('error.busy.body') }
         case 'upstream-unavailable':
@@ -954,6 +1464,8 @@ window.__ModuleLoader__.load({
           return t('chip.error.notConfigured')
         case 'unauthorized':
           return t('chip.error.unauthorized')
+        case 'subscription-required':
+          return t('chip.error.subscriptionRequired')
         case 'rate-limited':
           return t('chip.error.busy')
         case 'timeout':
@@ -1039,6 +1551,40 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function renderAlertBox(alerts, t, locale, onDismiss) {
+      return h(
+        'div',
+        { className: 'ogp-alert-box' },
+        h(
+          'div',
+          { className: 'ogp-alert-list' },
+          alerts.map(alert => h(
+            'div',
+            {
+              key: alert.id,
+              className: 'ogp-alert-row ogp-tone-' + alertTone(alert.kind),
+              role: alert.kind === 'warn' ? 'status' : 'alert',
+              'aria-live': alert.kind === 'warn' ? 'polite' : 'assertive',
+              'aria-atomic': 'true',
+            },
+            h('span', { className: 'ogp-status-dot', 'aria-hidden': 'true' }),
+            h('span', { className: 'ogp-alert-text' }, alertMessage(alert, t, locale)),
+          )),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'ogp-icon-button',
+            'aria-label': t('alerts.dismiss'),
+            title: t('alerts.dismiss'),
+            onClick: onDismiss,
+          },
+          iconClose(),
+        ),
+      )
+    }
+
     function sparklineGeometry(series) {
       const points = Array.isArray(series)
         ? series.filter(point => Array.isArray(point) && point.length === 2
@@ -1106,15 +1652,79 @@ window.__ModuleLoader__.load({
       const [refreshing, setRefreshing] = useState(false)
       const [open, setOpen] = useState(false)
       const [now, setNow] = useState(() => Date.now())
+      const [alertsEnabled, setAlertsEnabled] = useState(readAlertsPreference)
+      const [notificationPermission, setNotificationPermission] = useState(readNotificationPermission)
+      const [alerts, setAlerts] = useState([])
+      const [alertEngine] = useState(() => new AlertEngine(readAlertState()))
       const rootRef = useRef(null)
       const panelRef = useRef(null)
       const buttonRef = useRef(null)
       const requestSequence = useRef(0)
       const refreshingRef = useRef(false)
+      const alertsEnabledRef = useRef(alertsEnabled)
+      const alertSequence = useRef(0)
+      const copyRef = useRef({ t, locale })
+      copyRef.current = { t, locale }
       const reactId = useId()
       const cleanId = reactId.replace(/[^a-zA-Z0-9_-]/g, '') || 'root'
       const anchorName = '--ogp-anchor-' + cleanId
       const panelId = 'ogp-panel-' + cleanId
+      const alertPreferenceNoteId = 'ogp-alert-preference-' + cleanId
+      const alertLimitNoteId = 'ogp-alert-limit-' + cleanId
+
+      const pushAlerts = useCallback(events => {
+        if (events.length === 0) return
+        const added = events.map(event => ({ ...event, id: ++alertSequence.current }))
+        setAlerts(previous => {
+          const next = previous.concat(added)
+          return next.length > ALERT_MAX_VISIBLE ? next.slice(next.length - ALERT_MAX_VISIBLE) : next
+        })
+        const { t: translate, locale: activeLocale } = copyRef.current
+        for (const event of added) showBrowserNotification(event, translate, activeLocale)
+      }, [])
+
+      const evaluateAlerts = useCallback(body => {
+        const visibility = () => (typeof document === 'undefined' ? 'visible' : document.visibilityState)
+        if (!shouldEvaluateAlertsFromStorage(alertsEnabledRef.current, visibility())) return
+        runWithAlertLock(() => {
+          // Re-check inside the cross-tab lock: another tab may have switched
+          // alerts off in storage (the React ref can lag behind the storage
+          // event), or the page may have become hidden while waiting.
+          if (!shouldEvaluateAlertsFromStorage(alertsEnabledRef.current, visibility())) return
+          // Re-read the shared latches before deciding so a second tab that
+          // persisted an alert does not emit the same notification again.
+          const stored = readAlertState()
+          if (stored !== null) alertEngine.hydrate(stored)
+          const before = JSON.stringify(alertEngine.snapshot())
+          const events = alertEngine.evaluate(body)
+          const afterState = alertEngine.snapshot()
+          if (JSON.stringify(afterState) !== before) writeAlertState(afterState)
+          if (events.length > 0) pushAlerts(events)
+        })
+      }, [alertEngine, pushAlerts])
+
+      const syncAlertsFromStorage = useCallback(event => {
+        const changed = alertStorageChange(event.key)
+        if (changed.preference) {
+          const enabled = readAlertsPreference()
+          alertsEnabledRef.current = enabled
+          setAlertsEnabled(enabled)
+          setNotificationPermission(readNotificationPermission())
+          if (!enabled) setAlerts([])
+        }
+        if (changed.state) {
+          alertEngine.hydrate(readAlertState())
+        } else if (changed.preference) {
+          const stored = readAlertState()
+          if (stored !== null) alertEngine.hydrate(stored)
+        }
+      }, [alertEngine])
+
+      useEffect(() => {
+        if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return
+        window.addEventListener('storage', syncAlertsFromStorage)
+        return () => window.removeEventListener('storage', syncAlertsFromStorage)
+      }, [syncAlertsFromStorage])
 
       const load = useCallback(async ({ fresh = false, manual = false } = {}) => {
         // A manual refresh owns the request slot until it settles. Background
@@ -1149,6 +1759,7 @@ window.__ModuleLoader__.load({
           } else if (body.ok === true && body.windows && body.meta) {
             setData(body)
             setError(null)
+            evaluateAlerts(body)
           } else {
             const nextError = body.error && typeof body.error.code === 'string'
               ? body.error
@@ -1169,7 +1780,7 @@ window.__ModuleLoader__.load({
             }
           }
         }
-      }, [])
+      }, [evaluateAlerts])
 
       useEffect(() => {
         void load()
@@ -1204,6 +1815,7 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         if (!open) return
         setNow(Date.now())
+        setNotificationPermission(readNotificationPermission())
         const timer = setInterval(() => setNow(Date.now()), 1_000)
         return () => clearInterval(timer)
       }, [open])
@@ -1264,6 +1876,28 @@ window.__ModuleLoader__.load({
         void load({ fresh: true, manual: true })
       }, [load, loading, data])
 
+      const toggleAlerts = useCallback(() => {
+        const next = !alertsEnabledRef.current
+        alertsEnabledRef.current = next
+        setAlertsEnabled(next)
+        writeAlertsPreference(next)
+        if (!next) {
+          setAlerts([])
+          setNotificationPermission(readNotificationPermission())
+          return
+        }
+        const permission = readNotificationPermission()
+        setNotificationPermission(permission)
+        // Only this explicit enable action may ask for browser notification
+        // permission. Loading a saved preference never prompts.
+        if (permission === 'default') requestNotificationPermission(setNotificationPermission)
+      }, [])
+
+      const dismissAlertsTo = useCallback(target => {
+        setAlerts([])
+        requestAnimationFrame(() => target?.focus({ preventScroll: true }))
+      }, [])
+
       const meta = data?.meta ?? null
       const copy = error ? errorCopy(error.code, t) : null
       let chipTone = data ? worstTone(data) : 'normal'
@@ -1297,7 +1931,7 @@ window.__ModuleLoader__.load({
           'aria-controls': open ? panelId : undefined,
           'aria-label': chipAria,
           title: copy ? copy.title : t('chip.tooltip'),
-          onClick: () => setOpen(value => !value),
+          onClick: () => setOpen(next => !next),
         },
         pulseMark(loading && !data && !error),
         h('span', { className: 'ogp-status-dot ogp-tone-' + chipTone, 'aria-hidden': 'true' }),
@@ -1484,6 +2118,34 @@ window.__ModuleLoader__.load({
             }),
           )
 
+          const preferences = h(
+            'div',
+            { className: 'ogp-preferences' },
+            h(
+              'button',
+              {
+                type: 'button',
+                role: 'switch',
+                className: 'ogp-alert-toggle',
+                'aria-checked': alertsEnabled,
+                'aria-describedby': alertPreferenceNoteId + ' ' + alertLimitNoteId,
+                onClick: toggleAlerts,
+              },
+              h('span', { className: 'ogp-preference-label' }, t('alerts.label')),
+              h(
+                'span',
+                { className: 'ogp-switch', 'aria-hidden': 'true' },
+                h('span', { className: 'ogp-switch-thumb' }),
+              ),
+            ),
+            h(
+              'p',
+              { id: alertPreferenceNoteId, className: 'ogp-preference-note' },
+              alertPreferenceNote(alertsEnabled, notificationPermission, t),
+            ),
+            h('p', { id: alertLimitNoteId, className: 'ogp-preference-note' }, t('alerts.limit')),
+          )
+
           const trendRows = WINDOW_KEYS.map(key => {
             const window = data.windows[key]
             const trend = window.trend ?? { state: 'insufficient', delta: 0, spanMs: 0 }
@@ -1549,8 +2211,16 @@ window.__ModuleLoader__.load({
             ),
           )
 
-          content = h(Fragment, null, banner, windows, h('hr', { className: 'ogp-rule' }), trend, footer)
+          content = h(Fragment, null, banner, windows, preferences, h('hr', { className: 'ogp-rule' }), trend, footer)
         }
+
+        const inlineAlerts = alerts.length > 0
+          ? h(
+              'div',
+              { className: 'ogp-alert-inline' },
+              renderAlertBox(alerts, t, locale, () => dismissAlertsTo(panelRef.current)),
+            )
+          : null
 
         const panelNode = h(
           'div',
@@ -1564,9 +2234,22 @@ window.__ModuleLoader__.load({
             style: { '--ogp-anchor': anchorName },
           },
           header,
+          inlineAlerts,
           content,
         )
         panel = ReactDOM.createPortal(panelNode, document.body)
+      }
+
+      let toast = null
+      if (alerts.length > 0 && !open) {
+        toast = ReactDOM.createPortal(
+          h(
+            'div',
+            { className: 'ogp-alert-toast', style: { '--ogp-anchor': anchorName } },
+            renderAlertBox(alerts, t, locale, () => dismissAlertsTo(buttonRef.current)),
+          ),
+          document.body,
+        )
       }
 
       return h(
@@ -1579,6 +2262,7 @@ window.__ModuleLoader__.load({
           chip,
         ),
         panel,
+        toast,
       )
     }
 
@@ -1590,6 +2274,19 @@ window.__ModuleLoader__.load({
 
     return {
       inject: ['slots', 'locale'],
+      AlertEngine,
+      ALERT_PREFERENCE_KEY,
+      ALERT_STATE_KEY,
+      readAlertsPreference,
+      readAlertState,
+      writeAlertsPreference,
+      writeAlertState,
+      readNotificationPermission,
+      requestNotificationPermission,
+      shouldEvaluateAlerts,
+      shouldEvaluateAlertsFromStorage,
+      alertStorageChange,
+      runWithAlertLock,
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, 'en', EN), 'opencode-go-pulse: English dictionary')
         ctx.effect(() => ctx.locale.register(NS, 'de', DE), 'opencode-go-pulse: German dictionary')

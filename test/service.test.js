@@ -118,6 +118,13 @@ test('PulseService reports upstream failures and keeps the last good reading', a
     assert.equal(failed.meta.pollIntervalMs, 30_000)
     assert.equal(JSON.stringify(failed).includes('oc_live_test_key'), false)
 
+    setResponder(async () => ({ ok: false, status: 403 }))
+    const notCovered = await service.getUsage()
+    assert.equal(notCovered.ok, false)
+    assert.equal(notCovered.error.code, 'subscription-required')
+    assert.notEqual(notCovered.error.message, failed.error.message)
+    assert.equal(JSON.stringify(notCovered).includes('oc_live_test_key'), false)
+
     setResponder(async () => okResponse(upstream(7, 2, 1)))
     const good = await service.getUsage()
     assert.equal(good.ok, true)
@@ -131,7 +138,7 @@ test('PulseService reports upstream failures and keeps the last good reading', a
     assert.equal(stale.lastGood.source, 'stale')
     assert.equal(stale.lastGood.fetchedAt, BASE)
     assert.equal(stale.lastGood.windows.rolling.percent, 7)
-    assert.equal(calls.length, 3)
+    assert.equal(calls.length, 4)
 
     clock.value += 1_000
     setResponder(async () => ({ ok: false, status: 429 }))

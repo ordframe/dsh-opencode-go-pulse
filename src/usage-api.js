@@ -1,5 +1,10 @@
+import { createRequire } from 'node:module'
 import { PulseError } from './errors.js'
 
+const require = createRequire(import.meta.url)
+const packageJson = require('../package.json')
+
+export const USER_AGENT = `${packageJson.name}/${packageJson.version}`
 export const WINDOW_KEYS = Object.freeze(['rolling', 'weekly', 'monthly'])
 
 function invalidResponse() {
@@ -65,7 +70,7 @@ export async function fetchUsage({
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${apiKey}`,
-        'User-Agent': 'dsh-opencode-go-pulse/0.1.0',
+        'User-Agent': USER_AGENT,
       },
       signal: requestSignal,
       redirect: 'error',
@@ -77,8 +82,14 @@ export async function fetchUsage({
     throw new PulseError('network', 'The usage service could not be reached.')
   }
   if (!response.ok) {
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       throw new PulseError('unauthorized', 'The usage service rejected the API key.')
+    }
+    if (response.status === 403) {
+      throw new PulseError(
+        'subscription-required',
+        'This API key is not covered by an active OpenCode Go subscription.',
+      )
     }
     if (response.status === 429) {
       throw new PulseError('rate-limited', 'The usage service is temporarily rate limiting reads.')

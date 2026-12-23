@@ -5,7 +5,7 @@ export const PLUGIN_ID = 'opencode-go-pulse'
 export const ROUTE_PATH = '/api/opencode-go-pulse/usage'
 
 export const DEFAULTS = Object.freeze({
-  endpoint: 'https://opencode.ai/zen/go/v1/usage',
+  endpoint: 'https://opencode.ai/inference/go/v1/usage',
   apiKeyEnv: 'OPENCODE_GO_API_KEY',
   timeoutMs: 15_000,
   cacheTtlMs: 60_000,

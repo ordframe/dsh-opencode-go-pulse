@@ -6,6 +6,7 @@ import { DEFAULTS, resolveConfig } from '../src/config.js'
 test('resolveConfig uses safe defaults and the DSH home storage folder', () => {
   const config = resolveConfig(undefined, { DSH_HOME: 'C:\\Users\\tester\\.dsh' })
   assert.equal(config.endpoint, DEFAULTS.endpoint)
+  assert.equal(config.endpoint, 'https://opencode.ai/inference/go/v1/usage')
   assert.equal(config.apiKeyEnv, 'OPENCODE_GO_API_KEY')
   assert.equal(config.timeoutMs, 15_000)
   assert.equal(config.cacheTtlMs, 60_000)
@@ -56,4 +57,9 @@ test('resolveConfig accepts explicit values', () => {
   assert.equal(config.pollIntervalMs, 30_000)
   assert.equal(config.historyDays, 7)
   assert.equal(config.dataDir, path.resolve('C:\\temp\\pulse-test'))
+})
+
+test('resolveConfig allows the legacy zen endpoint as an explicit override', () => {
+  const config = resolveConfig({ endpoint: 'https://opencode.ai/zen/go/v1/usage' }, {})
+  assert.equal(config.endpoint, 'https://opencode.ai/zen/go/v1/usage')
 })

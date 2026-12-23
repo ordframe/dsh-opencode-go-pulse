@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { PulseError } from '../src/errors.js'
-import { fetchUsage, normalizeUsagePayload } from '../src/usage-api.js'
+import { fetchUsage, normalizeUsagePayload, USER_AGENT } from '../src/usage-api.js'
+
+const PACKAGE = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
 const SAMPLE = {
   usage: {
@@ -64,35 +67,50 @@ test('fetchUsage sends the key only in the Authorization header and returns norm
   assert.equal(seen.init.redirect, 'error')
   assert.equal(seen.init.headers.Authorization, 'Bearer oc_secret_for_test')
   assert.equal(seen.init.headers.Accept, 'application/json')
+  assert.equal(seen.init.headers['User-Agent'], USER_AGENT)
   assert.ok(seen.init.signal instanceof AbortSignal)
   assert.equal(result.fetchedAt, 9876)
 })
 
+test('USER_AGENT is derived from the package name and version', () => {
+  assert.equal(USER_AGENT, `${PACKAGE.name}/${PACKAGE.version}`)
+  assert.notEqual(USER_AGENT, `${PACKAGE.name}/0.1.0`)
+})
+
 test('fetchUsage maps upstream statuses to stable codes without leaking the key', async () => {
   const expectations = [
-    [401, 'unauthorized'],
-    [403, 'unauthorized'],
-    [429, 'rate-limited'],
-    [500, 'upstream-unavailable'],
-    [503, 'upstream-unavailable'],
-    [418, 'http-error'],
+    [401, 'unauthorized', /rejected/i],
+    [403, 'subscription-required', /subscription/i],
+    [429, 'rate-limited', /rate limit/i],
+    [500, 'upstream-unavailable', /unavailable/i],
+    [503, 'upstream-unavailable', /unavailable/i],
+    [418, 'http-error', /418/],
   ]
-  for (const [status, code] of expectations) {
+  const messages = new Map()
+  for (const [status, code, pattern] of expectations) {
     await assert.rejects(
       fetchUsage({
         apiKey: 'oc_do_not_leak',
         endpoint: 'https://example.test/usage',
         timeoutMs: 5_000,
-        fetchImpl: async () => ({ ok: false, status }),
+        fetchImpl: async () => ({
+          ok: false,
+          status,
+          json: async () => ({ error: { message: 'upstream-body-must-not-forward' } }),
+        }),
       }),
       error => {
         assert.ok(error instanceof PulseError)
         assert.equal(error.code, code)
+        assert.match(error.message, pattern)
         assert.equal(error.message.includes('oc_do_not_leak'), false)
+        assert.equal(error.message.includes('upstream-body-must-not-forward'), false)
+        messages.set(status, error.message)
         return true
       },
     )
   }
+  assert.notEqual(messages.get(401), messages.get(403))
 })
 
 test('fetchUsage classifies transport, timeout, and malformed JSON failures', async () => {
